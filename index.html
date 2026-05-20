@@ -1,0 +1,1378 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Thunder Raiku</title>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap');
+
+      :root {
+        --bg-glass: rgba(10, 10, 18, 0.5);
+        --border-glass: rgba(255, 255, 255, 0.08);
+        --text-primary: #ffffff;
+        --text-secondary: rgba(255, 255, 255, 0.65);
+        --accent-cyan: #00d9ff;
+      }
+
+      body {
+        margin: 0;
+        overflow: hidden;
+        background-color: #0c0804;
+        font-family: 'Outfit', sans-serif;
+        color: var(--text-primary);
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      #app-container {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+      }
+
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      #control-panel {
+        position: absolute;
+        top: 24px;
+        left: 24px;
+        width: 300px;
+        background: var(--bg-glass);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--border-glass);
+        border-radius: 20px;
+        padding: 20px;
+        z-index: 10;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+      }
+
+      #control-panel:hover {
+        border-color: rgba(255, 255, 255, 0.15);
+        box-shadow: 0 8px 32px rgba(0, 217, 255, 0.15);
+      }
+
+      .panel-header {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 18px;
+      }
+
+      .panel-title {
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        background: linear-gradient(45deg, #00d9ff, #c877ff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin: 0;
+      }
+
+      .panel-subtitle {
+        font-size: 10px;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-top: 4px;
+      }
+
+      .control-group {
+        margin-bottom: 14px;
+      }
+
+      .control-label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 10px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 5px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .control-value {
+        color: var(--text-primary);
+        font-size: 10px;
+      }
+
+      input[type='range'] {
+        -webkit-appearance: none;
+        width: 100%;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 3px;
+        outline: none;
+      }
+      input[type='range']::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        background: var(--accent-cyan);
+        cursor: pointer;
+        box-shadow: 0 0 8px var(--accent-cyan);
+        transition: transform 0.1s;
+      }
+      input[type='range']::-webkit-slider-thumb:hover {
+        transform: scale(1.25);
+      }
+
+      .color-presets {
+        display: flex;
+        gap: 10px;
+        margin-top: 4px;
+      }
+
+      .color-btn {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 2px solid transparent;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        position: relative;
+      }
+      .color-btn::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(0);
+        width: 5px;
+        height: 5px;
+        background: #fff;
+        border-radius: 50%;
+        transition: transform 0.2s ease;
+      }
+      .color-btn.active::after {
+        transform: translate(-50%, -50%) scale(1);
+      }
+      .color-btn.active {
+        border-color: #fff;
+        transform: scale(1.15);
+      }
+
+      .color-cyan {
+        background: linear-gradient(135deg, #005588, #00d9ff);
+      }
+      .color-purple {
+        background: linear-gradient(135deg, #440066, #c877ff);
+      }
+      .color-red {
+        background: linear-gradient(135deg, #660000, #ff5555);
+      }
+      .color-green {
+        background: linear-gradient(135deg, #006611, #39ff14);
+      }
+
+      .action-row {
+        display: flex;
+        gap: 10px;
+        margin-top: 18px;
+      }
+
+      .btn-primary {
+        flex: 1;
+        background: linear-gradient(135deg, #0055bb, #aa00ff);
+        color: #fff;
+        border: none;
+        padding: 10px;
+        border-radius: 10px;
+        font-family: inherit;
+        font-weight: 600;
+        font-size: 11px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 15px rgba(0, 217, 255, 0.2);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 217, 255, 0.35);
+      }
+      .btn-primary:active {
+        transform: translateY(0);
+      }
+
+      .sound-toggle-btn {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--border-glass);
+        color: var(--text-primary);
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+      }
+      .sound-toggle-btn:hover {
+        background: rgba(255, 255, 255, 0.1);
+      }
+      .sound-toggle-btn.active {
+        color: #ff33aa;
+        border-color: rgba(255, 51, 170, 0.3);
+      }
+
+      #info {
+        position: absolute;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: rgba(255, 255, 255, 0.4);
+        font-size: 10px;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        pointer-events: none;
+        white-space: nowrap;
+        background: rgba(10, 10, 15, 0.6);
+        padding: 7px 16px;
+        border-radius: 30px;
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--border-glass);
+        z-index: 10;
+      }
+
+      #audio-notice {
+        position: absolute;
+        top: 24px;
+        right: 24px;
+        background: rgba(10, 10, 18, 0.75);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--border-glass);
+        padding: 10px 16px;
+        border-radius: 10px;
+        font-size: 11px;
+        color: var(--text-secondary);
+        z-index: 100;
+        pointer-events: none;
+        transition:
+          opacity 0.3s ease,
+          transform 0.3s ease;
+        opacity: 0;
+        transform: translateY(-10px);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      #audio-notice.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .audio-notice-icon {
+        color: var(--accent-cyan);
+        display: flex;
+        align-items: center;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      @media (max-width: 480px) {
+        #control-panel {
+          top: auto;
+          bottom: 80px;
+          left: 5%;
+          width: 90%;
+          padding: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="app-container">
+      <h1
+        style="
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          padding: 0;
+          margin: -1px;
+          overflow: hidden;
+          clip: rect(0, 0, 0, 0);
+          border: 0;
+        "
+      >
+        Thunder Dragon Storm
+      </h1>
+
+      <div id="audio-notice" role="alert">
+        <div class="audio-notice-icon">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+        </div>
+        <span id="audio-notice-text">Roar sound enabled</span>
+      </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/three@0.115.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.115.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.115.0/examples/js/loaders/GLTFLoader.js"></script>
+
+    <script>
+      // ── Settings ──────────────────────────────────────────────────
+      const settings = {
+        flightSpeed: 1.0,
+        frequency: 1.2,
+        intensity: 1.0,
+        colorMode: 'green',
+        soundEnabled: false,
+      };
+
+      const colorSchemes = {
+        cyan: {
+          name: 'Cyan Storm',
+          outer: 0x004488,
+          mid: 0x0088cc,
+          inner: 0x00d9ff,
+          core: 0xaaffff,
+          accent: '#00d9ff',
+        },
+        purple: {
+          name: 'Neon Purple',
+          outer: 0x330066,
+          mid: 0x6600bb,
+          inner: 0xc877ff,
+          core: 0xf5d6ff,
+          accent: '#c877ff',
+        },
+        red: {
+          name: 'Crimson Blitz',
+          outer: 0x660000,
+          mid: 0xbb0000,
+          inner: 0xff5555,
+          core: 0xffd6d6,
+          accent: '#ff5555',
+        },
+        green: {
+          name: 'Venom Green',
+          outer: 0x004400,
+          mid: 0x00aa00,
+          inner: 0x39ff14,
+          core: 0xd6ffd6,
+          accent: '#39ff14',
+        },
+      };
+
+      // ── Audio ─────────────────────────────────────────────────────
+      let audioCtx = null;
+
+      function initAudio() {
+        if (audioCtx) return;
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+
+      function playThunderSound(intensity) {
+        if (!settings.soundEnabled || !audioCtx) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const bufferSize = audioCtx.sampleRate * 2.5;
+        const buffer = audioCtx.createBuffer(
+          1,
+          bufferSize,
+          audioCtx.sampleRate,
+        );
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+        const crackleNode = audioCtx.createBufferSource();
+        crackleNode.buffer = buffer;
+        const crackleFilter = audioCtx.createBiquadFilter();
+        crackleFilter.type = 'highpass';
+        crackleFilter.frequency.setValueAtTime(800, now);
+        const crackleGain = audioCtx.createGain();
+        crackleGain.gain.setValueAtTime(0, now);
+        crackleGain.gain.linearRampToValueAtTime(0.25 * intensity, now + 0.01);
+        crackleGain.gain.exponentialRampToValueAtTime(
+          0.01 * intensity,
+          now + 0.25,
+        );
+        crackleNode.connect(crackleFilter);
+        crackleFilter.connect(crackleGain);
+        crackleGain.connect(audioCtx.destination);
+
+        const rumbleNode = audioCtx.createBufferSource();
+        rumbleNode.buffer = buffer;
+        const rumbleFilter = audioCtx.createBiquadFilter();
+        rumbleFilter.type = 'lowpass';
+        rumbleFilter.frequency.setValueAtTime(120, now);
+        rumbleFilter.frequency.exponentialRampToValueAtTime(30, now + 2.0);
+        const rumbleGain = audioCtx.createGain();
+        rumbleGain.gain.setValueAtTime(0, now);
+        rumbleGain.gain.linearRampToValueAtTime(0.6 * intensity, now + 0.05);
+        rumbleGain.gain.linearRampToValueAtTime(0.25 * intensity, now + 0.6);
+        rumbleGain.gain.exponentialRampToValueAtTime(0.001, now + 2.4);
+        rumbleNode.connect(rumbleFilter);
+        rumbleFilter.connect(rumbleGain);
+        rumbleGain.connect(audioCtx.destination);
+
+        crackleNode.start(now);
+        rumbleNode.start(now);
+        crackleNode.stop(now + 2.5);
+        rumbleNode.stop(now + 2.5);
+      }
+
+      function playDragonRoar() {
+        if (!settings.soundEnabled || !audioCtx) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc1 = audioCtx.createOscillator();
+        osc1.type = 'sawtooth';
+        osc1.frequency.setValueAtTime(85, now);
+        osc1.frequency.exponentialRampToValueAtTime(40, now + 1.6);
+        const mod = audioCtx.createOscillator();
+        mod.type = 'sine';
+        mod.frequency.setValueAtTime(32, now);
+        const modGain = audioCtx.createGain();
+        modGain.gain.setValueAtTime(30, now);
+        mod.connect(modGain);
+        modGain.connect(osc1.frequency);
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(220, now);
+        filter.frequency.exponentialRampToValueAtTime(100, now + 1.6);
+        filter.Q.setValueAtTime(3.5, now);
+        const bufferSize = audioCtx.sampleRate * 1.5;
+        const buffer = audioCtx.createBuffer(
+          1,
+          bufferSize,
+          audioCtx.sampleRate,
+        );
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+        const noiseSource = audioCtx.createBufferSource();
+        noiseSource.buffer = buffer;
+        const noiseFilter = audioCtx.createBiquadFilter();
+        noiseFilter.type = 'bandpass';
+        noiseFilter.frequency.setValueAtTime(280, now);
+        noiseFilter.Q.setValueAtTime(2.0, now);
+        const noiseGain = audioCtx.createGain();
+        noiseGain.gain.setValueAtTime(0.2, now);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 1.3);
+        const mainGain = audioCtx.createGain();
+        mainGain.gain.setValueAtTime(0, now);
+        mainGain.gain.linearRampToValueAtTime(0.95, now + 0.08);
+        mainGain.gain.exponentialRampToValueAtTime(0.001, now + 1.7);
+        osc1.connect(filter);
+        filter.connect(mainGain);
+        noiseSource.connect(noiseFilter);
+        noiseFilter.connect(noiseGain);
+        noiseGain.connect(mainGain);
+        mainGain.connect(audioCtx.destination);
+        osc1.start(now);
+        mod.start(now);
+        noiseSource.start(now);
+        osc1.stop(now + 1.8);
+        mod.stop(now + 1.8);
+        noiseSource.stop(now + 1.8);
+      }
+
+      // ── Three.js Setup ────────────────────────────────────────────
+      var scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x010103);
+      scene.fog = new THREE.FogExp2(0x010103, 0.0035);
+
+      var camera = new THREE.PerspectiveCamera(
+        60,
+        innerWidth / innerHeight,
+        0.1,
+        1000,
+      );
+      camera.position.set(0, 30, 160);
+
+      var renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(innerWidth, innerHeight);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      document.getElementById('app-container').appendChild(renderer.domElement);
+
+      window.addEventListener('resize', () => {
+        camera.aspect = innerWidth / innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(innerWidth, innerHeight);
+      });
+
+      var controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.maxDistance = 400;
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.05;
+
+      var ambientLight = new THREE.AmbientLight(0x020206, 0.5);
+      scene.add(ambientLight);
+      var hemisphereLight = new THREE.HemisphereLight(0x050515, 0x010102, 0.8);
+      scene.add(hemisphereLight);
+      var dragonLight = new THREE.PointLight(0x00d9ff, 0, 200, 1.5);
+      scene.add(dragonLight);
+
+      // ── Flash System ──────────────────────────────────────────────
+      let flashVal = 0,
+        flashSeq = [];
+      function triggerFlash(v) {
+        flashSeq = [v, 0.05, v * 0.65, 0.02, v * 0.35, 0];
+      }
+      function updateFlash(dt) {
+        if (flashSeq.length) {
+          flashVal += (flashSeq[0] - flashVal) * Math.min(1.0, dt * 25);
+          if (Math.abs(flashVal - flashSeq[0]) < 0.012) flashSeq.shift();
+        } else {
+          flashVal *= 0.88;
+        }
+        const f = flashVal * settings.intensity;
+        const scheme = colorSchemes[settings.colorMode] || colorSchemes.cyan;
+        const rgb = new THREE.Color(scheme.inner);
+        scene.background.setRGB(
+          f * rgb.r * 0.055 + 0.003,
+          f * rgb.g * 0.055 + 0.003,
+          f * rgb.b * 0.08 + 0.005,
+        );
+        scene.fog.color.setRGB(
+          f * rgb.r * 0.055 + 0.003,
+          f * rgb.g * 0.055 + 0.003,
+          f * rgb.b * 0.08 + 0.005,
+        );
+        if (model) {
+          dragonLight.intensity =
+            (f * 10.0 + (0.5 + Math.random() * 0.5) * 3.0) * settings.intensity;
+          dragonLight.color.setHex(scheme.inner);
+        } else {
+          dragonLight.intensity = 0;
+        }
+      }
+
+      // ── Environmental Lightning ───────────────────────────────────
+      const envLightningGroup = new THREE.Group();
+      scene.add(envLightningGroup);
+      const activeEnvBolts = [];
+
+      const logoGroup = new THREE.Group();
+      logoGroup.position.set(0, 58, -92);
+      logoGroup.rotation.x = -0.16;
+      logoGroup.scale.setScalar(1.1);
+      scene.add(logoGroup);
+
+      function addLogoStroke(points, color, opacity, spread = 9, depth = 4) {
+        const pts = displace(points, spread, depth);
+        const line = makeLine(pts, color, opacity);
+        logoGroup.add(line);
+      }
+
+      function createRaikuLogo() {
+        const scheme = colorSchemes[settings.colorMode] || colorSchemes.green;
+        const baseColor = scheme.inner;
+        const bright = 0xffffff;
+        const strokes = [];
+
+        const y = 0;
+        const size = 18;
+        const spacing = 16;
+        const xStart = -85;
+
+        const R = [
+          new THREE.Vector3(xStart + 0, y + 0, 0),
+          new THREE.Vector3(xStart + 0, y + 24, 0),
+          new THREE.Vector3(xStart + 10, y + 32, 0),
+          new THREE.Vector3(xStart + 26, y + 26, 0),
+          new THREE.Vector3(xStart + 10, y + 16, 0),
+          new THREE.Vector3(xStart + 0, y + 16, 0),
+          new THREE.Vector3(xStart + 22, y - 4, 0),
+        ];
+        strokes.push(R);
+
+        const A = [
+          new THREE.Vector3(xStart + 45, y - 0, 0),
+          new THREE.Vector3(xStart + 26, y + 32, 0),
+          new THREE.Vector3(xStart + 8, y + 0, 0),
+        ];
+        const Abar = [
+          new THREE.Vector3(xStart + 16, y + 18, 0),
+          new THREE.Vector3(xStart + 34, y + 18, 0),
+        ];
+        strokes.push(A);
+        strokes.push(Abar);
+
+        const I = [
+          new THREE.Vector3(xStart + 60, y + 0, 0),
+          new THREE.Vector3(xStart + 60, y + 30, 0),
+        ];
+        strokes.push(I);
+
+        const K = [
+          new THREE.Vector3(xStart + 70, y + 0, 0),
+          new THREE.Vector3(xStart + 70, y + 34, 0),
+          new THREE.Vector3(xStart + 70, y + 18, 0),
+          new THREE.Vector3(xStart + 94, y + 34, 0),
+          new THREE.Vector3(xStart + 70, y + 18, 0),
+          new THREE.Vector3(xStart + 94, y + 0, 0),
+        ];
+        strokes.push(K);
+
+        const U = [
+          new THREE.Vector3(xStart + 110, y + 30, 0),
+          new THREE.Vector3(xStart + 110, y + 6, 0),
+          new THREE.Vector3(xStart + 120, y - 4, 0),
+          new THREE.Vector3(xStart + 132, y + 6, 0),
+          new THREE.Vector3(xStart + 132, y + 30, 0),
+        ];
+        strokes.push(U);
+
+        strokes.forEach((stroke, idx) => {
+          addLogoStroke(stroke, baseColor, 0.75, 12, 4);
+          addLogoStroke(stroke, scheme.mid, 0.35, 6, 3);
+          if (idx % 2 === 0) addLogoStroke(stroke, bright, 0.45, 4, 2);
+          addLogoStroke(stroke, bright, 0.2, 2, 1);
+        });
+      }
+
+      createRaikuLogo();
+
+      function updateLogoFlicker(time) {
+        logoGroup.children.forEach((line, index) => {
+          if (!line.material) return;
+          const base =
+            0.35 + Math.abs(Math.sin(time * 2.8 + index * 0.6)) * 0.65;
+          const twinkle = Math.random() * 0.12;
+          line.material.opacity = Math.min(1, base + twinkle);
+        });
+      }
+
+      function updateLogoColor() {
+        const scheme = colorSchemes[settings.colorMode] || colorSchemes.green;
+        logoGroup.children.forEach((line, index) => {
+          if (!line.material) return;
+          line.material.color.setHex(index % 2 === 0 ? scheme.inner : 0xffffff);
+        });
+      }
+
+      function displace(pts, spread, depth) {
+        if (depth === 0) return pts;
+        const out = [];
+        for (let i = 0; i < pts.length - 1; i++) {
+          const a = pts[i],
+            b = pts[i + 1];
+          out.push(
+            a,
+            new THREE.Vector3(
+              (a.x + b.x) / 2 + (Math.random() - 0.5) * spread,
+              (a.y + b.y) / 2 + (Math.random() - 0.5) * spread * 0.1,
+              (a.z + b.z) / 2 + (Math.random() - 0.5) * spread * 0.6,
+            ),
+          );
+        }
+        out.push(pts[pts.length - 1]);
+        return displace(out, spread * 0.52, depth - 1);
+      }
+
+      function makeLine(pts, color, opacity) {
+        const geo = new THREE.BufferGeometry().setFromPoints(pts);
+        const mat = new THREE.LineBasicMaterial({
+          color,
+          transparent: true,
+          opacity,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+        });
+        return new THREE.Line(geo, mat);
+      }
+
+      function spawnEnvBolt(customX, customZ) {
+        const g = new THREE.Group();
+        let x, z;
+        if (customX !== undefined && customZ !== undefined) {
+          x = customX;
+          z = customZ;
+        } else {
+          const angle = Math.random() * Math.PI * 2;
+          const dist = 40 + Math.random() * 210;
+          x = Math.cos(angle) * dist;
+          z = Math.sin(angle) * dist;
+        }
+        const top = new THREE.Vector3(
+          x + (Math.random() - 0.5) * 20,
+          180,
+          z + (Math.random() - 0.5) * 20,
+        );
+        const bot = new THREE.Vector3(
+          x + (Math.random() - 0.5) * 30,
+          -70,
+          z + (Math.random() - 0.5) * 30,
+        );
+        const pts = displace([top, bot], 36, 9);
+        const scheme = colorSchemes[settings.colorMode] || colorSchemes.cyan;
+        g.add(makeLine(pts, scheme.outer, 0.12));
+        g.add(makeLine(pts, scheme.mid, 0.26));
+        g.add(makeLine(pts, scheme.inner, 0.58));
+        g.add(makeLine(pts, scheme.core, 0.92));
+        g.add(makeLine(pts, 0xffffff, 1.0));
+        const nb = 4 + Math.floor(Math.random() * 4);
+        for (let b = 0; b < nb; b++) {
+          const idx = Math.floor(pts.length * (0.15 + Math.random() * 0.55));
+          const bp = pts[idx];
+          const len = 28 + Math.random() * 52;
+          const dir = new THREE.Vector3(
+            (Math.random() - 0.5) * 2.4,
+            -(0.35 + Math.random() * 0.55),
+            (Math.random() - 0.5) * 2.4,
+          ).normalize();
+          const bPts = displace(
+            [bp.clone(), bp.clone().addScaledVector(dir, len)],
+            20,
+            6,
+          );
+          g.add(makeLine(bPts, scheme.outer, 0.1));
+          g.add(makeLine(bPts, scheme.mid, 0.22));
+          g.add(makeLine(bPts, scheme.inner, 0.44));
+          g.add(makeLine(bPts, 0xffffff, 0.78));
+          if (Math.random() < 0.75) {
+            const sIdx = Math.floor(bPts.length * (0.2 + Math.random() * 0.5));
+            const sBp = bPts[sIdx];
+            const sLen = 18 + Math.random() * 34;
+            const sDir = new THREE.Vector3(
+              (Math.random() - 0.5) * 2.6,
+              -(0.3 + Math.random() * 0.45),
+              (Math.random() - 0.5) * 2.6,
+            ).normalize();
+            const sPts = displace(
+              [sBp.clone(), sBp.clone().addScaledVector(sDir, sLen)],
+              12,
+              4,
+            );
+            g.add(makeLine(sPts, scheme.mid, 0.1));
+            g.add(makeLine(sPts, scheme.inner, 0.3));
+            g.add(makeLine(sPts, 0xffffff, 0.6));
+
+            if (Math.random() < 0.5) {
+              const tIdx = Math.floor(
+                sPts.length * (0.25 + Math.random() * 0.45),
+              );
+              const tBp = sPts[tIdx];
+              const tLen = 12 + Math.random() * 18;
+              const tDir = new THREE.Vector3(
+                (Math.random() - 0.5) * 3.0,
+                -(0.1 + Math.random() * 0.4),
+                (Math.random() - 0.5) * 3.0,
+              ).normalize();
+              const tPts = displace(
+                [tBp.clone(), tBp.clone().addScaledVector(tDir, tLen)],
+                8,
+                3,
+              );
+              g.add(makeLine(tPts, scheme.inner, 0.12));
+              g.add(makeLine(tPts, 0xffffff, 0.4));
+            }
+          }
+        }
+        for (let burst = 0; burst < 2; burst++) {
+          if (Math.random() < 0.5) {
+            const sIdx = Math.floor(pts.length * (0.2 + Math.random() * 0.55));
+            const sBp = pts[sIdx];
+            const sLen = 10 + Math.random() * 18;
+            const sDir = new THREE.Vector3(
+              (Math.random() - 0.5) * 2.6,
+              -(0.3 + Math.random() * 0.4),
+              (Math.random() - 0.5) * 2.6,
+            ).normalize();
+            const sPts = displace(
+              [sBp.clone(), sBp.clone().addScaledVector(sDir, sLen)],
+              8,
+              3,
+            );
+            g.add(makeLine(sPts, scheme.mid, 0.08));
+            g.add(makeLine(sPts, 0xffffff, 0.28));
+          }
+        }
+        g.add(makeLine(pts, scheme.inner, 0.75));
+        g.add(makeLine(pts, 0xffffff, 0.5));
+        envLightningGroup.add(g);
+        const strikeLight = new THREE.PointLight(scheme.inner, 3.5, 380, 1.3);
+        strikeLight.position.set(x, 20, z);
+        scene.add(strikeLight);
+        triggerFlash(0.12 + Math.random() * 0.18);
+        if (Math.random() < 0.12) playThunderSound(0.35 + Math.random() * 0.35);
+        activeEnvBolts.push({
+          g,
+          light: strikeLight,
+          life: 1.0,
+          decay: 0.05 + Math.random() * 0.05,
+        });
+      }
+
+      // ── Dragon Body Lightning Segments ────────────────────────────
+      let lineSegmentsLayers = [];
+      let totalConnectionsCount = 0;
+      const numSegmentsPerConnection = 8;
+      let positionBufferOuter, positionBufferInner, positionBufferCore;
+      let colorBufferOuter, colorBufferInner, colorBufferCore;
+
+      function initLightningSegments(connectionsCount) {
+        totalConnectionsCount = connectionsCount;
+        const vertexCount =
+          totalConnectionsCount * numSegmentsPerConnection * 2;
+        positionBufferOuter = new Float32Array(vertexCount * 3);
+        positionBufferInner = new Float32Array(vertexCount * 3);
+        positionBufferCore = new Float32Array(vertexCount * 3);
+        colorBufferOuter = new Float32Array(vertexCount * 3);
+        colorBufferInner = new Float32Array(vertexCount * 3);
+        colorBufferCore = new Float32Array(vertexCount * 3);
+
+        lineSegmentsLayers.forEach((layer) => scene.remove(layer.mesh));
+        lineSegmentsLayers = [];
+
+        const layerConfigs = [
+          { layerIndex: 0, bufferType: 'outer' },
+          { layerIndex: 1, bufferType: 'outer' },
+          { layerIndex: 2, bufferType: 'inner' },
+          { layerIndex: 3, bufferType: 'core' },
+          { layerIndex: 4, useWhiteColor: true, bufferType: 'core' },
+        ];
+
+        layerConfigs.forEach((cfg) => {
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute(
+            'position',
+            new THREE.BufferAttribute(new Float32Array(vertexCount * 3), 3),
+          );
+          geo.setAttribute(
+            'color',
+            new THREE.BufferAttribute(new Float32Array(vertexCount * 3), 3),
+          );
+          const mat = new THREE.LineBasicMaterial({
+            vertexColors: true,
+            transparent: true,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+          });
+          const lineSeg = new THREE.LineSegments(geo, mat);
+          scene.add(lineSeg);
+          lineSegmentsLayers.push({
+            mesh: lineSeg,
+            layerIndex: cfg.layerIndex,
+            useWhiteColor: cfg.useWhiteColor || false,
+            bufferType: cfg.bufferType,
+          });
+        });
+      }
+
+      function applySkinning(mesh, idx, targetVector) {
+        if (mesh.boneTransform) {
+          mesh.boneTransform(idx, targetVector);
+          targetVector.applyMatrix4(mesh.matrixWorld);
+        } else {
+          targetVector
+            .set(
+              mesh.geometry.attributes.position.getX(idx),
+              mesh.geometry.attributes.position.getY(idx),
+              mesh.geometry.attributes.position.getZ(idx),
+            )
+            .applyMatrix4(mesh.matrixWorld);
+        }
+      }
+
+      function updateLightningSegments(connectionsList) {
+        if (totalConnectionsCount === 0 || !positionBufferCore) return;
+        const scheme = colorSchemes[settings.colorMode] || colorSchemes.cyan;
+        const cOuter = new THREE.Color(scheme.outer);
+        const cMid = new THREE.Color(scheme.mid);
+        const cInner = new THREE.Color(scheme.inner);
+        const cCore = new THREE.Color(scheme.core);
+        const cWhite = new THREE.Color(0xffffff);
+
+        let ptrPos = 0;
+        const startVec = new THREE.Vector3(),
+          endVec = new THREE.Vector3();
+        const drawCount = Math.min(
+          connectionsList.length,
+          totalConnectionsCount,
+        );
+
+        for (let c = 0; c < drawCount; c++) {
+          const conn = connectionsList[c];
+          startVec.copy(conn.start);
+          endVec.copy(conn.end);
+          const dist = startVec.distanceTo(endVec);
+          const ptsOuter = displace([startVec, endVec], dist * 0.28, 3);
+          const ptsInner = displace([startVec, endVec], dist * 0.16, 3);
+          const ptsCore = displace([startVec, endVec], dist * 0.08, 3);
+          for (let i = 0; i < numSegmentsPerConnection; i++) {
+            positionBufferOuter[ptrPos] = ptsOuter[i].x;
+            positionBufferOuter[ptrPos + 1] = ptsOuter[i].y;
+            positionBufferOuter[ptrPos + 2] = ptsOuter[i].z;
+            positionBufferOuter[ptrPos + 3] = ptsOuter[i + 1].x;
+            positionBufferOuter[ptrPos + 4] = ptsOuter[i + 1].y;
+            positionBufferOuter[ptrPos + 5] = ptsOuter[i + 1].z;
+            positionBufferInner[ptrPos] = ptsInner[i].x;
+            positionBufferInner[ptrPos + 1] = ptsInner[i].y;
+            positionBufferInner[ptrPos + 2] = ptsInner[i].z;
+            positionBufferInner[ptrPos + 3] = ptsInner[i + 1].x;
+            positionBufferInner[ptrPos + 4] = ptsInner[i + 1].y;
+            positionBufferInner[ptrPos + 5] = ptsInner[i + 1].z;
+            positionBufferCore[ptrPos] = ptsCore[i].x;
+            positionBufferCore[ptrPos + 1] = ptsCore[i].y;
+            positionBufferCore[ptrPos + 2] = ptsCore[i].z;
+            positionBufferCore[ptrPos + 3] = ptsCore[i + 1].x;
+            positionBufferCore[ptrPos + 4] = ptsCore[i + 1].y;
+            positionBufferCore[ptrPos + 5] = ptsCore[i + 1].z;
+            ptrPos += 6;
+          }
+        }
+
+        lineSegmentsLayers.forEach((layer) => {
+          const geom = layer.mesh.geometry;
+          const attrPos = geom.getAttribute('position');
+          const attrCol = geom.getAttribute('color');
+          let cPtr = 0;
+
+          if (layer.bufferType === 'outer') {
+            attrPos.array.set(positionBufferOuter);
+            const targetColor = layer.layerIndex === 0 ? cOuter : cMid;
+            for (let c = 0; c < drawCount; c++) {
+              const op = connectionsList[c].opacity * settings.intensity;
+              for (let i = 0; i < numSegmentsPerConnection * 2; i++) {
+                colorBufferOuter[cPtr++] = targetColor.r * op;
+                colorBufferOuter[cPtr++] = targetColor.g * op;
+                colorBufferOuter[cPtr++] = targetColor.b * op;
+              }
+            }
+            attrCol.array.set(colorBufferOuter);
+          } else if (layer.bufferType === 'inner') {
+            attrPos.array.set(positionBufferInner);
+            for (let c = 0; c < drawCount; c++) {
+              const op = connectionsList[c].opacity * settings.intensity;
+              for (let i = 0; i < numSegmentsPerConnection * 2; i++) {
+                colorBufferInner[cPtr++] = cInner.r * op;
+                colorBufferInner[cPtr++] = cInner.g * op;
+                colorBufferInner[cPtr++] = cInner.b * op;
+              }
+            }
+            attrCol.array.set(colorBufferInner);
+          } else {
+            attrPos.array.set(positionBufferCore);
+            const targetColor = layer.layerIndex === 3 ? cCore : cWhite;
+            for (let c = 0; c < drawCount; c++) {
+              const op = connectionsList[c].opacity * settings.intensity;
+              for (let i = 0; i < numSegmentsPerConnection * 2; i++) {
+                colorBufferCore[cPtr++] = targetColor.r * op;
+                colorBufferCore[cPtr++] = targetColor.g * op;
+                colorBufferCore[cPtr++] = targetColor.b * op;
+              }
+            }
+            attrCol.array.set(colorBufferCore);
+          }
+
+          attrPos.needsUpdate = true;
+          attrCol.needsUpdate = true;
+          geom.setDrawRange(0, drawCount * numSegmentsPerConnection * 2);
+        });
+      }
+
+      function buildPathsFromMesh(mesh, targetPaths, pathLength) {
+        if (
+          !mesh ||
+          !mesh.geometry ||
+          !mesh.geometry.attributes ||
+          !mesh.geometry.attributes.position
+        )
+          return [];
+        const position = mesh.geometry.attributes.position;
+        const index = mesh.geometry.index;
+        const adj = {};
+        function addEdge(a, b) {
+          if (!adj[a]) adj[a] = [];
+          if (!adj[b]) adj[b] = [];
+          if (!adj[a].includes(b)) adj[a].push(b);
+          if (!adj[b].includes(a)) adj[b].push(a);
+        }
+        if (index) {
+          const arr = index.array;
+          for (let i = 0; i < arr.length; i += 3) {
+            addEdge(arr[i], arr[i + 1]);
+            addEdge(arr[i + 1], arr[i + 2]);
+            addEdge(arr[i + 2], arr[i]);
+          }
+        } else {
+          for (let i = 0; i < position.count; i += 3) {
+            addEdge(i, i + 1);
+            addEdge(i + 1, i + 2);
+            addEdge(i + 2, i);
+          }
+        }
+        const allIndices = Object.keys(adj).map(Number);
+        const visited = new Set();
+        const meshPaths = [];
+        const pA = new THREE.Vector3(),
+          pB = new THREE.Vector3();
+        mesh.geometry.computeBoundingBox();
+        const box = mesh.geometry.boundingBox;
+        const size = new THREE.Vector3();
+        box.getSize(size);
+        const maxEdgeLength = Math.max(size.x, size.y, size.z) * 0.18;
+
+        for (let p = 0; p < targetPaths; p++) {
+          let start = -1;
+          for (let attempt = 0; attempt < 300; attempt++) {
+            const idx =
+              allIndices[Math.floor(Math.random() * allIndices.length)];
+            if (!visited.has(idx) && adj[idx] && adj[idx].length > 0) {
+              start = idx;
+              break;
+            }
+          }
+          if (start === -1) break;
+          const currentPath = [start];
+          visited.add(start);
+          let current = start;
+          for (let len = 1; len < pathLength; len++) {
+            const neighbors = adj[current] || [];
+            const unvisited = neighbors.filter((n) => !visited.has(n));
+            if (unvisited.length === 0) break;
+            pA.set(
+              position.getX(current),
+              position.getY(current),
+              position.getZ(current),
+            );
+            const validNeighbors = unvisited.filter((n) => {
+              pB.set(position.getX(n), position.getY(n), position.getZ(n));
+              return pA.distanceTo(pB) < maxEdgeLength;
+            });
+            if (validNeighbors.length === 0) break;
+            const next =
+              validNeighbors[Math.floor(Math.random() * validNeighbors.length)];
+            currentPath.push(next);
+            visited.add(next);
+            current = next;
+          }
+          if (currentPath.length >= 6) {
+            const vertexIndices = [...currentPath];
+            const worldPoints = vertexIndices.map(() => new THREE.Vector3());
+            meshPaths.push({
+              mesh,
+              vertexIndices,
+              worldPoints,
+              isActive: false,
+            });
+          }
+        }
+        return meshPaths;
+      }
+
+      // ── Dragon Setup ──────────────────────────────────────────────
+      let mixer, model, curve;
+      let pathPool = [];
+      const activeBolts = [];
+      const maxActiveBolts = 0;
+      const maxConnectionsCount = maxActiveBolts * 22;
+
+      // Flight path
+      let cPts = [];
+      for (let i = 0; i < 16; i++) {
+        let angle = (i / 16) * Math.PI * 2;
+        cPts.push(
+          new THREE.Vector3(
+            Math.cos(angle) * 65,
+            Math.sin(angle * 2.5) * 15 + 15,
+            Math.sin(angle) * 65,
+          ),
+        );
+      }
+      curve = new THREE.CatmullRomCurve3(cPts);
+      curve.closed = true;
+
+      const wireframeMaterial = new THREE.MeshBasicMaterial({
+        color: 0x00d9ff,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.12,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        skinning: true,
+      });
+
+      let loader = new THREE.GLTFLoader();
+
+      loader.load(
+        'dragon_boss_dark.glb',
+        (gltf) => {
+          model = gltf.scene;
+          const overlay = document.getElementById('loading-overlay');
+          if (overlay) {
+            overlay.style.opacity = 0;
+            setTimeout(() => (overlay.style.display = 'none'), 600);
+          }
+
+          if (gltf.animations && gltf.animations.length) {
+            mixer = new THREE.AnimationMixer(model);
+            mixer.clipAction(gltf.animations[0]).play();
+          }
+
+          const box = new THREE.Box3().setFromObject(model);
+          const size = box.getSize(new THREE.Vector3());
+          const scaleFactor = 22 / Math.max(size.x, size.y, size.z);
+          model.scale.set(scaleFactor, scaleFactor, scaleFactor);
+          model.updateMatrixWorld(true);
+
+          model.traverse((child) => {
+            if (child.isMesh) {
+              if (child.material) {
+                child.material.side = THREE.DoubleSide;
+                child.material.transparent = false;
+                child.material.opacity = 1.0;
+              }
+            }
+          });
+
+          pathPool = [];
+          initLightningSegments(0);
+          scene.add(model);
+          setTimeout(() => {
+            if (settings.soundEnabled) playDragonRoar();
+          }, 1000);
+        },
+        (xhr) => {
+          /* loading progress hidden */
+        },
+        (err) => {
+          console.error('Error loading GLB:', err);
+        },
+      );
+
+      // ── Raycasting ────────────────────────────────────────────────
+      const raycaster = new THREE.Raycaster();
+      const mouse = new THREE.Vector2();
+
+      window.addEventListener('click', (e) => {
+        if (
+          e.target.closest('#control-panel') ||
+          e.target.closest('.sound-toggle-btn')
+        )
+          return;
+        initAudio();
+        if (!model) return;
+        mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+        mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(mouse, camera);
+        const intersects = raycaster.intersectObjects(model.children, true);
+        if (intersects.length > 0) {
+          playDragonRoar();
+          triggerFlash(1.8);
+          for (let i = 0; i < 3; i++) setTimeout(() => spawnEnvBolt(), i * 150);
+          for (let i = 0; i < 15; i++) {
+            const available = pathPool.filter((p) => !p.isActive);
+            if (available.length > 0) {
+              const chosen =
+                available[Math.floor(Math.random() * available.length)];
+              chosen.isActive = true;
+              activeBolts.push({
+                path: chosen,
+                life: 1.0,
+                decay: 0.8 + Math.random() * 1.5,
+                flicker: 1.0,
+              });
+            }
+          }
+          const oldIntensity = settings.intensity;
+          settings.intensity = 2.2;
+          setTimeout(() => {
+            settings.intensity = oldIntensity;
+          }, 1000);
+        }
+      });
+
+      // ── Animation Loop ────────────────────────────────────────────
+      var clock = new THREE.Clock();
+      let nextStrikeTime = 0.5;
+
+      renderer.setAnimationLoop(() => {
+        controls.update();
+        let dt = Math.min(clock.getDelta(), 0.05);
+        let t = clock.getElapsedTime();
+
+        if (mixer) mixer.update(dt);
+
+        if (model) {
+          const neck = model.getObjectByName('Bip001 Neck_53');
+          const neck1 = model.getObjectByName('Bip001 Neck1_39');
+          const neck2 = model.getObjectByName('Bip001 Neck2_38');
+          const neck3 = model.getObjectByName('Bip001 Neck3_37');
+          const head = model.getObjectByName('Bip001 Head_36');
+          if (neck) neck.rotation.z -= 0.15;
+          if (neck1) neck1.rotation.z -= 0.15;
+          if (neck2) neck2.rotation.z -= 0.15;
+          if (neck3) neck3.rotation.z -= 0.15;
+          if (head) head.rotation.z -= 0.15;
+        }
+
+        updateFlash(dt);
+        updateLogoFlicker(t);
+
+        nextStrikeTime -= dt;
+        if (nextStrikeTime <= 0) {
+          const boltsCount = 3 + Math.floor(Math.random() * 5);
+          for (let i = 0; i < boltsCount; i++) spawnEnvBolt();
+          nextStrikeTime = 0.5 + Math.random() * 1.2;
+        }
+
+        if (Math.random() < 0.18 && model) {
+          const dPos = model.position;
+          spawnEnvBolt(
+            dPos.x + (Math.random() - 0.5) * 55,
+            dPos.z + (Math.random() - 0.5) * 55,
+          );
+        }
+
+        for (let i = activeEnvBolts.length - 1; i >= 0; i--) {
+          const b = activeEnvBolts[i];
+          b.life -= b.decay * dt * 60;
+          if (b.life <= 0) {
+            envLightningGroup.remove(b.g);
+            scene.remove(b.light);
+            b.g.traverse((c) => {
+              if (c.geometry) c.geometry.dispose();
+              if (c.material) c.material.dispose();
+            });
+            activeEnvBolts.splice(i, 1);
+            continue;
+          }
+          b.g.traverse((c) => {
+            if (c.material) c.material.opacity *= 0.82;
+          });
+          b.light.intensity *= 0.82;
+        }
+
+        if (model && curve) {
+          let progress = (t * 0.015 * settings.flightSpeed) % 1;
+          let pos = curve.getPointAt(progress);
+          let tangent = curve.getTangentAt(progress);
+          model.position.copy(pos);
+          model.lookAt(pos.clone().add(tangent));
+          model.updateMatrixWorld(true);
+          dragonLight.position.copy(pos);
+          dragonLight.position.y += 3.0;
+
+          const scheme = colorSchemes[settings.colorMode] || colorSchemes.cyan;
+          wireframeMaterial.color.setHex(scheme.inner);
+
+          for (let i = activeBolts.length - 1; i >= 0; i--) {
+            const bolt = activeBolts[i];
+            bolt.life -= bolt.decay * dt;
+            if (Math.random() < 0.15)
+              bolt.flicker = Math.random() > 0.45 ? 1.0 : 0.2;
+            if (bolt.life <= 0) {
+              bolt.path.isActive = false;
+              activeBolts.splice(i, 1);
+            }
+          }
+
+          if (
+            activeBolts.length < maxActiveBolts &&
+            pathPool.length > 0 &&
+            Math.random() < 0.78
+          ) {
+            const available = pathPool.filter((p) => !p.isActive);
+            if (available.length > 0) {
+              const chosen =
+                available[Math.floor(Math.random() * available.length)];
+              chosen.isActive = true;
+              activeBolts.push({
+                path: chosen,
+                life: 1.0,
+                decay: 3.5 + Math.random() * 6.5,
+                flicker: 1.0,
+              });
+            }
+          }
+
+          activeBolts.forEach((bolt) => {
+            const path = bolt.path;
+            const mesh = path.mesh;
+            for (let i = 0; i < path.vertexIndices.length; i++)
+              applySkinning(mesh, path.vertexIndices[i], path.worldPoints[i]);
+          });
+
+          const activeConnections = [];
+          activeBolts.forEach((bolt) => {
+            const path = bolt.path;
+            const finalOpacity = bolt.life * bolt.flicker;
+            for (let i = 0; i < path.worldPoints.length - 1; i++) {
+              activeConnections.push({
+                start: path.worldPoints[i],
+                end: path.worldPoints[i + 1],
+                opacity: finalOpacity,
+              });
+              if (Math.random() < 0.22) {
+                const branchDir = new THREE.Vector3(
+                  Math.random() - 0.5,
+                  Math.random() - 0.3,
+                  Math.random() - 0.5,
+                ).normalize();
+                const branchEnd = path.worldPoints[i]
+                  .clone()
+                  .addScaledVector(branchDir, 6.0 + Math.random() * 14.0);
+                activeConnections.push({
+                  start: path.worldPoints[i],
+                  end: branchEnd,
+                  opacity: finalOpacity * 0.7,
+                });
+              }
+            }
+          });
+
+          if (activeBolts.length >= 2 && Math.random() < 0.38) {
+            const b1 =
+              activeBolts[Math.floor(Math.random() * activeBolts.length)];
+            const b2 =
+              activeBolts[Math.floor(Math.random() * activeBolts.length)];
+            if (b1 !== b2) {
+              const pt1 =
+                b1.path.worldPoints[
+                  Math.floor(Math.random() * b1.path.worldPoints.length)
+                ];
+              const pt2 =
+                b2.path.worldPoints[
+                  Math.floor(Math.random() * b2.path.worldPoints.length)
+                ];
+              activeConnections.push({
+                start: pt1,
+                end: pt2,
+                opacity: (0.45 + Math.random() * 0.5) * settings.intensity,
+              });
+            }
+          }
+
+          updateLightningSegments(activeConnections);
+        }
+
+        renderer.render(scene, camera);
+      });
+    </script>
+  </body>
+</html>
